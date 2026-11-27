@@ -804,18 +804,18 @@ async function sha256(blob) {
 }
 async function xhrUpload(path, blob, type, onProgress) {
   const { data } = await sb.auth.getSession();
-  const token = data.session?.access_token || (CONFIG.media.openMode ? CONFIG.media.supabaseAnonKey : '');
-  if (!token) throw new Error('Your session expired. Please sign in again.');
+  const token = data.session?.access_token || '';
+  if (!token && !CONFIG.media.openMode) throw new Error('Your session expired. Please sign in again.');
   await new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
     x.open('POST', `${CONFIG.media.supabaseUrl.replace(/\/$/, '')}/storage/v1/object/${CONFIG.media.bucket}/${path}`);
     x.setRequestHeader('apikey', CONFIG.media.supabaseAnonKey);
-    x.setRequestHeader('Authorization', `Bearer ${token}`);
+    if (token) x.setRequestHeader('Authorization', `Bearer ${token}`);
     x.setRequestHeader('Content-Type', type);
     x.setRequestHeader('x-upsert', 'false');
     x.setRequestHeader('cache-control', 'max-age=31536000');
     x.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
-    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve() : reject(new Error(`Upload was refused (${x.status}).`)));
+    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve() : reject(new Error(`Upload was refused (${x.status}): ${(x.responseText || '').slice(0, 160)}`)));
     x.onerror = () => reject(new Error('Network interrupted. Check your connection and retry.'));
     x.ontimeout = () => reject(new Error('The upload timed out. Retry.'));
     x.timeout = 180000;
