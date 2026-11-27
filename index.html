@@ -162,6 +162,7 @@ const CONFIG = {
     supabaseUrl: 'https://rnhmftvlqsfavylukoyl.supabase.co',
     supabaseAnonKey: 'sb_publishable_3zTjCEmC4f1NLwQqEODfrw_1kbC17jn',
     bucket: 'rasmalai-memories',
+    openMode: true, // true = no login (temporary). Set to false and run supabase-restore-login.sql to re-enable the login.
     table: 'media_library',
   },
   milestones: [
@@ -760,8 +761,8 @@ async function initLibrary() {
     const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.45.4');
     sb = createClient(CONFIG.media.supabaseUrl, CONFIG.media.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   } catch { db.error = 'The photo library could not be reached. The rest of the site works normally.'; return; }
-  sb.auth.onAuthStateChange((event, session) => setTimeout(() => onSession(event, session), 0));
-  loadPublic();
+  if (CONFIG.media.openMode) { db.user = { id: null }; db.admin = true; db.me = 'Open mode'; document.body.classList.add('is-admin'); loadAdmin().then(subscribe); }
+  else { sb.auth.onAuthStateChange((event, session) => setTimeout(() => onSession(event, session), 0)); loadPublic(); }
   const refetch = () => { if (document.hidden) return; db.admin ? loadAdmin() : loadPublic(); };
   setInterval(() => { if (!db.admin || !db.live) refetch(); }, 30000);
   document.addEventListener('visibilitychange', refetch);
@@ -803,7 +804,7 @@ async function sha256(blob) {
 }
 async function xhrUpload(path, blob, type, onProgress) {
   const { data } = await sb.auth.getSession();
-  const token = data.session?.access_token;
+  const token = data.session?.access_token || (CONFIG.media.openMode ? CONFIG.media.supabaseAnonKey : '');
   if (!token) throw new Error('Your session expired. Please sign in again.');
   await new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
@@ -829,9 +830,9 @@ async function uploadItem(it) {
     const hash = await sha256(blob);
     const dup = db.photos.find((p) => p.content_hash === hash);
     if (dup) { it.photo = dup; it.status = 'done'; it.note = 'Already in the library, reused.'; return; }
-    path = `${db.user.id}/${crypto.randomUUID()}.${type === 'image/jpeg' ? 'jpg' : type.split('/')[1]}`;
+    path = `${db.user.id || 'open'}/${crypto.randomUUID()}.${type === 'image/jpeg' ? 'jpg' : type.split('/')[1]}`;
     await xhrUpload(path, blob, type, (n) => { it.progress = n; renderQueue(); });
-    const { data, error } = await sb.from('photos').insert({ storage_path: path, file_name: it.file.name.replace(/\.[^.]+$/, '').slice(0, 160) || 'Untitled', caption: it.caption.slice(0, 300), category_id: it.cat || null, uploaded_by: db.user.id, content_hash: hash, mime_type: type, size_bytes: blob.size }).select().single();
+    const { data, error } = await sb.from('photos').insert({ storage_path: path, file_name: it.file.name.replace(/\.[^.]+$/, '').slice(0, 160) || 'Untitled', caption: it.caption.slice(0, 300), category_id: it.cat || null, uploaded_by: db.user.id ?? null, content_hash: hash, mime_type: type, size_bytes: blob.size }).select().single();
     if (error) { await sb.storage.from(CONFIG.media.bucket).remove([path]); throw error; }
     it.photo = data; it.status = 'done'; it.note = '';
   } catch (e) { it.status = 'error'; it.error = errText(e); }
@@ -865,7 +866,7 @@ async function runQueue() {
 
 /* ---------- placements and edits ---------- */
 async function assign(key, photoId) {
-  const { error } = await sb.from('photo_placements').upsert({ placement_key: key, photo_id: photoId, section_name: key === 'hero-main' ? 'hero' : 'memories', updated_by: db.user.id, updated_at: new Date().toISOString() }, { onConflict: 'placement_key' });
+  const { error } = await sb.from('photo_placements').upsert({ placement_key: key, photo_id: photoId, section_name: key === 'hero-main' ? 'hero' : 'memories', updated_by: db.user.id ?? null, updated_at: new Date().toISOString() }, { onConflict: 'placement_key' });
   if (error) { toast(`Could not place the photo: ${errText(error)}`); return false; }
   await loadAdmin();
   toast(`Photo placed in ${keyLabel(key)}. ♥`);
@@ -899,7 +900,7 @@ function loginMarkup() {
 function statusText() {
   if (!sb) return db.error || 'The shared library is not connected yet.';
   if (!db.admin) return db.error || 'Sign in with one of the two authorized accounts to manage photos.';
-  return db.error || `Signed in as ${db.me} · ${db.photos.length} photo${db.photos.length === 1 ? '' : 's'} · ${db.live ? 'Live sync on' : 'Live sync off, refreshing every 30 seconds'}`;
+  return db.error || `${CONFIG.media.openMode ? 'Open mode (no login)' : 'Signed in as ' + db.me} · ${db.photos.length} photo${db.photos.length === 1 ? '' : 's'} · ${db.live ? 'Live sync on' : 'Live sync off, refreshing every 30 seconds'}`;
 }
 function renderPicker() {
   const body = $('#mediaBody');
@@ -911,7 +912,7 @@ function renderPicker() {
   body.innerHTML = `<div class="media-tabs"><button class="filter-button ${up ? '' : 'active'}" data-act="ptab" data-tab="existing">Choose existing</button><button class="filter-button ${up ? 'active' : ''}" data-act="ptab" data-tab="upload">Upload new</button></div>
   <div ${up ? 'hidden' : ''}><div class="media-controls"><input id="pkSearch" type="search" placeholder="Search photos…" aria-label="Search photos" value="${escapeHTML(pk.q)}"><select id="pkCat" aria-label="Filter by category">${catOptions(pk.cat, true).replace(`value="${pk.cat}"`, `value="${pk.cat}" selected`)}</select></div><div class="media-grid" id="pickGrid"></div></div>
   <div ${up ? '' : 'hidden'}><label class="button button--outline media-upload-label pick-big">＋ Choose photos from your gallery<input id="pkFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></label><p class="media-footnote">On your phone this opens your photo gallery; you can pick several. Then choose the section for each photo and tap Add. JPG, PNG or WebP, up to 15 MB each.</p><div id="queue"></div></div>
-  <div class="media-item__actions media-foot">${pk.key && db.places[pk.key] ? '<button class="button button--outline button--small" data-act="unplaceHere">Remove from this spot</button>' : ''}<button class="text-button" data-act="openAdmin">Open dashboard ✦</button><button class="text-button" data-act="signout">Sign out</button></div>`;
+  <div class="media-item__actions media-foot">${pk.key && db.places[pk.key] ? '<button class="button button--outline button--small" data-act="unplaceHere">Remove from this spot</button>' : ''}<button class="text-button" data-act="openAdmin">Open dashboard ✦</button>${CONFIG.media.openMode ? '' : '<button class="text-button" data-act="signout">Sign out</button>'}</div>`;
   renderPickGrid(); renderQueue();
 }
 function renderPickGrid() {
@@ -963,7 +964,7 @@ function renderAdmin() {
   } else {
     main = `<div class="rows">${db.cats.map((c) => `<form class="media-auth-fields" data-form="cat" data-id="${c.id}"><input name="name" maxlength="60" required value="${escapeHTML(c.name)}" aria-label="Category name"><button class="button button--small" type="submit">Save</button><button class="text-button" type="button" data-act="catdel" data-id="${c.id}">Delete</button></form>`).join('')}</div><form class="media-auth-fields" data-form="catnew"><input name="name" maxlength="60" required placeholder="New category" aria-label="New category"><button class="button button--gold" type="submit">Add category</button></form>`;
   }
-  el.innerHTML = `<p class="eyebrow">Admin dashboard</p><h2>Our photo library.</h2><p class="media-status">${escapeHTML(statusText())}</p><div class="media-tabs">${tabs}<button class="text-button" data-act="refresh">↻ Refresh</button><button class="text-button" data-act="signout">Sign out</button></div>${main}`;
+  el.innerHTML = `<p class="eyebrow">Admin dashboard</p><h2>Our photo library.</h2><p class="media-status">${escapeHTML(statusText())}</p><div class="media-tabs">${tabs}<button class="text-button" data-act="refresh">↻ Refresh</button>${CONFIG.media.openMode ? '' : '<button class="text-button" data-act="signout">Sign out</button>'}</div>${main}`;
 }
 function openAdmin() {
   if (!db.admin) { openMediaPicker(null); return; }
