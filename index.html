@@ -88,6 +88,30 @@ button.media-item{text-align:left;cursor:pointer;color:inherit;font:inherit;min-
 @media(max-width:600px){.stat-grid{grid-template-columns:repeat(2,1fr)}.ed{grid-template-columns:1fr}.media-item__actions{display:flex;flex-wrap:wrap}.media-controls select,.media-controls input[type=search]{flex:1 1 100%}.q-row{flex-wrap:wrap}.q-actions{grid-auto-flow:column;width:100%}}
 
 .pick-big{display:flex;justify-content:center;align-items:center;width:100%;min-height:96px;border:1px dashed var(--gold)!important;font-size:12px!important;cursor:pointer}
+
+/* Admin close button: always visible in the top-right corner of the screen */
+.media-modal-content .modal-close{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:90;width:46px;height:46px;border-radius:50%;background:var(--ink-2);border:1px solid var(--gold);color:var(--ivory);font-size:28px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+/* Pages */
+.page-off{display:none!important}
+.page-next{display:flex;justify-content:center;padding:10px 6vw 90px}
+/* Surprise page */
+.surprise{position:fixed;inset:0;z-index:95;display:none;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#6b1d38 0%,#2a0b17 55%,#12060b 100%)}
+.surprise.open{display:grid}
+.surprise.open:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,236,214,.95),rgba(255,190,205,.5) 30%,transparent 62%);animation:sflash 1.1s ease-out forwards;pointer-events:none}
+@keyframes sflash{0%{opacity:0;transform:scale(.2)}20%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+.surprise__flowers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.flower{position:absolute;left:50%;top:50%;font-size:calc(24px*var(--s));line-height:1;opacity:0;animation:sburst 1.5s cubic-bezier(.12,.9,.25,1) var(--d) forwards}
+@keyframes sburst{0%{opacity:0;transform:translate(-50%,-50%) scale(0) rotate(0)}12%{opacity:1}100%{opacity:1;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--r))}}
+.petal{position:absolute;top:-8vh;left:var(--x);font-size:calc(16px*var(--s));opacity:0;animation:sfall var(--t) linear var(--d) infinite}
+@keyframes sfall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:.9}100%{opacity:.9;transform:translateY(115vh) rotate(var(--r))}}
+.surprise__center{position:relative;z-index:2;margin:0;text-align:center;display:grid;gap:22px;justify-items:center;padding:20px;animation:spop 1s cubic-bezier(.2,1.5,.4,1) .55s both}
+@keyframes spop{0%{opacity:0;transform:scale(.2) rotate(-8deg)}100%{opacity:1;transform:none}}
+.surprise__center img{width:min(70vw,300px);height:auto;border-radius:24px;background:#fff;padding:10px;box-shadow:0 20px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.4)}
+.surprise__center figcaption{font:clamp(26px,7vw,46px) var(--serif);letter-spacing:.06em;color:#ffe7ef;text-shadow:0 2px 24px rgba(255,120,160,.7)}
+.surprise__back,.surprise__replay{position:absolute;z-index:3;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font:11px var(--sans);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.surprise__back{top:max(14px,env(safe-area-inset-top));left:14px}
+.surprise__replay{bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){.petal{display:none}}
 </style>
 </head>
 <body>
@@ -117,26 +141,26 @@ button.media-item{text-align:left;cursor:pointer;color:inherit;font:inherit;min-
     </header>
     <div class="mobile-nav" id="mobileNav"><a href="#story">Our story</a><a href="#memories">Memories</a><a href="#letters">Letters</a><a href="#games">Play</a><a href="#universe">Secret world</a><a href="#admin" data-admin-link>Admin</a></div>
 
-    <section class="hero section-pad" id="home">
+    <section class="hero section-pad" id="home" data-page="home">
       <div class="hero__ambient"></div><div class="hero__orbit hero__orbit--one"></div><div class="hero__orbit hero__orbit--two"></div>
       <div class="hero__copy reveal"><p class="eyebrow">Chapter one <span>·</span> the beginning</p><h2>Hey Rasmalai,<br><em>this little universe</em><br>belongs to you.</h2><p class="hero__intro">Every heartbeat has a story, and somehow, all of mine lead to you.</p><div class="hero__actions"><a class="button button--light" href="#memories">Explore our memories <span>↗</span></a><button class="text-button" id="secretHint">Discover a secret <span>✦</span></button></div></div>
       <div class="hero__portrait reveal delay-2"><div class="portrait-card"><div class="portrait-art"><span class="portrait-sun"></span><span class="portrait-flower flower-one">✽</span><span class="portrait-flower flower-two">✽</span><span class="portrait-caption">A frame for<br>our favorite memory</span><button class="memory-slot-action" data-photo-slot="hero" aria-label="Manage hero photo">Add photo</button></div><div class="portrait-card__footer"><span>made with all my love</span><b>BP ♥ R</b></div></div><div class="hero__scribble">you + me<br><span>somewhere</span></div></div>
       <div class="scroll-cue"><span>Scroll to wander</span><i></i></div>
     </section>
 
-    <section class="intro-strip"><p>For the girl who turns ordinary moments into <em>favorite memories.</em></p><span>✦</span><p>For Rasmalai, always.</p></section>
+    <section class="intro-strip" data-page="home"><p>For the girl who turns ordinary moments into <em>favorite memories.</em></p><span>✦</span><p>For Rasmalai, always.</p></section>
 
-    <section class="story section-pad" id="story"><div class="section-heading reveal"><p class="eyebrow">Chapter two <span>·</span> our story</p><h2>Some dates are just dates.<br><em>This one feels like a doorway.</em></h2><p class="section-heading__copy">A small timeline for the moments we never want to lose. Edit every chapter until it sounds exactly like us.</p></div><div class="story__grid"><div class="story__counter reveal"><span class="counter-label">Together for</span><strong id="elapsedCounter">00 <small>days</small></strong><div class="counter-sub"><span id="elapsedDetail">00:00:00:00</span><span>and counting</span></div><div class="date-stamp">Together since <b>13.09.26</b></div><div class="date-stamp date-stamp--secondary">First date <b>04.10.26</b></div></div><div class="timeline reveal delay-1" id="timeline"></div></div><div class="anniversary-card reveal"><div><p class="eyebrow">Next relationship anniversary</p><h3>One more orbit around the sun.</h3></div><div class="anniversary-count"><strong id="anniversaryCounter">000</strong><span>days<br>to go</span></div></div><div class="anniversary-card anniversary-card--secondary reveal"><div><p class="eyebrow">Next first-date anniversary</p><h3>Another October to remember.</h3></div><div class="anniversary-count"><strong id="firstDateCounter">000</strong><span>days<br>to go</span></div></div></section>
+    <section class="story section-pad" id="story" data-page="story"><div class="section-heading reveal"><p class="eyebrow">Chapter two <span>·</span> our story</p><h2>Some dates are just dates.<br><em>This one feels like a doorway.</em></h2><p class="section-heading__copy">A small timeline for the moments we never want to lose. Edit every chapter until it sounds exactly like us.</p></div><div class="story__grid"><div class="story__counter reveal"><span class="counter-label">Together for</span><strong id="elapsedCounter">00 <small>days</small></strong><div class="counter-sub"><span id="elapsedDetail">00:00:00:00</span><span>and counting</span></div><div class="date-stamp">Together since <b>13.09.26</b></div><div class="date-stamp date-stamp--secondary">First date <b>04.10.26</b></div></div><div class="timeline reveal delay-1" id="timeline"></div></div><div class="anniversary-card reveal"><div><p class="eyebrow">Next relationship anniversary</p><h3>One more orbit around the sun.</h3></div><div class="anniversary-count"><strong id="anniversaryCounter">000</strong><span>days<br>to go</span></div></div><div class="anniversary-card anniversary-card--secondary reveal"><div><p class="eyebrow">Next first-date anniversary</p><h3>Another October to remember.</h3></div><div class="anniversary-count"><strong id="firstDateCounter">000</strong><span>days<br>to go</span></div></div></section>
 
-    <section class="memories section-pad" id="memories"><div class="section-heading section-heading--split reveal"><div><p class="eyebrow">Chapter three <span>·</span> the scrapbook</p><h2>Little frames of<br><em>something beautiful.</em></h2></div><p class="section-heading__copy">Twelve spaces for the photographs, silly screenshots, and tiny moments that make this story ours.</p></div><div class="gallery-toolbar reveal"><div class="gallery-filter"><button class="filter-button active" data-filter="all">All frames</button><button class="filter-button" data-filter="favorite">Favorites</button></div><div class="gallery-toolbar__actions"><button class="text-button" id="slideshowButton">Start slideshow <span>→</span></button><button class="text-button" id="managePhotosButton">Manage photos <span>✦</span></button></div></div><div class="gallery" id="gallery"></div></section>
+    <section class="memories section-pad" id="memories" data-page="memories"><div class="section-heading section-heading--split reveal"><div><p class="eyebrow">Chapter three <span>·</span> the scrapbook</p><h2>Little frames of<br><em>something beautiful.</em></h2></div><p class="section-heading__copy">Twelve spaces for the photographs, silly screenshots, and tiny moments that make this story ours.</p></div><div class="gallery-toolbar reveal"><div class="gallery-filter"><button class="filter-button active" data-filter="all">All frames</button><button class="filter-button" data-filter="favorite">Favorites</button></div><div class="gallery-toolbar__actions"><button class="text-button" id="slideshowButton">Start slideshow <span>→</span></button><button class="text-button" id="managePhotosButton">Manage photos <span>✦</span></button></div></div><div class="gallery" id="gallery"></div></section>
 
-    <section class="letters section-pad" id="letters"><div class="section-heading reveal"><p class="eyebrow">Chapter four <span>·</span> words from Baby Poh</p><h2>Open when you<br><em>need a little love.</em></h2><p class="section-heading__copy">Five small envelopes plus one secret final letter. Click a seal to open one.</p></div><div class="letters-grid" id="lettersGrid"></div></section>
+    <section class="letters section-pad" id="letters" data-page="letters"><div class="section-heading reveal"><p class="eyebrow">Chapter four <span>·</span> words from Baby Poh</p><h2>Open when you<br><em>need a little love.</em></h2><p class="section-heading__copy">Five small envelopes plus one secret final letter. Click a seal to open one.</p></div><div class="letters-grid" id="lettersGrid"></div></section>
 
-    <section class="universe section-pad" id="universe"><div class="universe__sky" id="universeSky"></div><div class="universe__copy reveal"><p class="eyebrow">Chapter five <span>·</span> our little universe</p><h2>Find the things<br>that <em>glow.</em></h2><p>Click the stars. The moon has something to tell you.</p><button class="button button--outline" id="moonButton">Ask the moon <span>☾</span></button><div class="universe-progress"><span id="starProgress">0</span> / 5 stars discovered</div></div><div class="moon" id="moon"><span></span></div><div class="constellation" id="constellation"></div></section>
+    <section class="universe section-pad" id="universe" data-page="universe"><div class="universe__sky" id="universeSky"></div><div class="universe__copy reveal"><p class="eyebrow">Chapter five <span>·</span> our little universe</p><h2>Find the things<br>that <em>glow.</em></h2><p>Click the stars. The moon has something to tell you.</p><button class="button button--outline" id="moonButton">Ask the moon <span>☾</span></button><div class="universe-progress"><span id="starProgress">0</span> / 5 stars discovered</div></div><div class="moon" id="moon"><span></span></div><div class="constellation" id="constellation"></div></section>
 
-    <section class="games section-pad" id="games"><div class="section-heading section-heading--split reveal"><div><p class="eyebrow">Chapter six <span>·</span> little games</p><h2>Stay for the<br><em>playful parts.</em></h2></div><p class="section-heading__copy">A few tiny games for the girl who deserves a universe with secret doors, falling hearts, and very biased quiz results.</p></div><div class="games-grid"><article class="game-card game-card--quiz reveal"><span class="game-number">01</span><span class="game-icon">✦</span><h3>How well do<br>you know me?</h3><p>Ten questions. One very affectionate result.</p><button class="button button--small" data-game="quiz">Play quiz <span>↗</span></button></article><article class="game-card game-card--catch reveal delay-1"><span class="game-number">02</span><span class="game-icon">♡</span><h3>Catch the<br>falling hearts</h3><p>Catch as many as you can before time floats away.</p><button class="button button--small" data-game="catch">Play game <span>↗</span></button></article><article class="game-card game-card--secret reveal delay-2"><span class="game-number">03</span><span class="game-icon">⌁</span><h3>Unlock a<br>secret message</h3><p>A tiny riddle stands between you and a hidden note.</p><button class="button button--small" data-game="secret">Unlock <span>↗</span></button></article><article class="game-card game-card--notes reveal delay-3"><span class="game-number">04</span><span class="game-icon">✽</span><h3>Find the<br>love notes</h3><p>Six notes are hiding here. Find every one.</p><button class="button button--small" data-game="notes">Search <span>↗</span></button></article></div></section>
+    <section class="games section-pad" id="games" data-page="games"><div class="section-heading section-heading--split reveal"><div><p class="eyebrow">Chapter six <span>·</span> little games</p><h2>Stay for the<br><em>playful parts.</em></h2></div><p class="section-heading__copy">A few tiny games for the girl who deserves a universe with secret doors, falling hearts, and very biased quiz results.</p></div><div class="games-grid"><article class="game-card game-card--quiz reveal"><span class="game-number">01</span><span class="game-icon">✦</span><h3>How well do<br>you know me?</h3><p>Ten questions. One very affectionate result.</p><button class="button button--small" data-game="quiz">Play quiz <span>↗</span></button></article><article class="game-card game-card--catch reveal delay-1"><span class="game-number">02</span><span class="game-icon">♡</span><h3>Catch the<br>falling hearts</h3><p>Catch as many as you can before time floats away.</p><button class="button button--small" data-game="catch">Play game <span>↗</span></button></article><article class="game-card game-card--secret reveal delay-2"><span class="game-number">03</span><span class="game-icon">⌁</span><h3>Unlock a<br>secret message</h3><p>A tiny riddle stands between you and a hidden note.</p><button class="button button--small" data-game="secret">Unlock <span>↗</span></button></article><article class="game-card game-card--notes reveal delay-3"><span class="game-number">04</span><span class="game-icon">✽</span><h3>Find the<br>love notes</h3><p>Six notes are hiding here. Find every one.</p><button class="button button--small" data-game="notes">Search <span>↗</span></button></article></div></section>
 
-    <section class="proposal section-pad"><div class="proposal__glow"></div><div class="proposal__content reveal"><p class="eyebrow">One more thing</p><h2>There's something<br>I've been wanting<br>to <em>ask you…</em></h2><button class="proposal-heart" id="proposalHeart" aria-label="Reveal the question"><span>♥</span></button><div class="proposal-question" id="proposalQuestion"><p>Rasmalai, will you keep making beautiful memories with your Baby Poh?</p><div><button class="button button--gold proposal-response" data-response="Of course, Baby Poh! ♥">Of course, Baby Poh! <span>♥</span></button><button class="button button--outline proposal-response" data-response="Then come here first. 🥺">Let me hug you first! <span>→</span></button></div></div></div></section>
+    <section class="proposal section-pad" id="ask" data-page="ask"><div class="proposal__glow"></div><div class="proposal__content reveal"><p class="eyebrow">One more thing</p><h2>There's something<br>I've been wanting<br>to <em>ask you…</em></h2><button class="proposal-heart" id="proposalHeart" aria-label="Reveal the question"><span>♥</span></button><div class="proposal-question" id="proposalQuestion"><p>Rasmalai, will you keep making beautiful memories with your Baby Poh?</p><div><button class="button button--gold proposal-response" data-response="Of course, Baby Poh! ♥">Of course, Baby Poh! <span>♥</span></button><button class="button button--outline proposal-response" data-response="Then come here first. 🥺">Let me hug you first! <span>→</span></button></div></div></div></section>
 
     <footer class="site-footer"><div><span class="brand__mark">♥</span><p>To the girl who makes<br>my universe feel complete.</p></div><p class="footer-signature">With all my love,<br><em>Baby Poh</em><br><small>Forever your biggest fan.</small></p><button class="text-button admin-entry" id="adminEntry" type="button">✦ Admin</button><button class="back-top" id="backTop">↑ <span>Back to top</span></button></footer>
   </main>
@@ -147,6 +171,7 @@ button.media-item{text-align:left;cursor:pointer;color:inherit;font:inherit;min-
   <div class="secret-panel" id="secretPanel" aria-hidden="true"><div class="secret-panel__inner"><button class="modal-close" id="secretClose">×</button><p class="eyebrow">You found the hidden room</p><h2 id="secretTitle">A secret for you.</h2><p id="secretBody"></p><div id="secretProgress" class="secret-progress"></div><button class="button button--gold secret-final-button" id="finalLetterButton" hidden>Open the final letter <span>♥</span></button><div class="secret-spark">✦ ♥ ✦</div></div></div>
     <div class="modal" id="mediaModal" aria-hidden="true"><div class="modal__backdrop" data-close="mediaModal"></div><div class="media-modal-content"><button class="modal-close" data-close="mediaModal" aria-label="Close photo library">×</button><p class="eyebrow">Shared photo library</p><h2 id="mediaTitle">Photo library.</h2><p class="media-status" id="mediaStatus"></p><div id="mediaBody"></div></div></div>
   <div class="modal" id="adminModal" aria-hidden="true"><div class="modal__backdrop" data-close="adminModal"></div><div class="media-modal-content"><button class="modal-close" data-close="adminModal" aria-label="Close dashboard">×</button><div id="adminBody"></div></div></div>
+  <div class="surprise" id="surprisePage" aria-hidden="true"><button class="surprise__back" id="surpriseBack" type="button">← Back</button><div class="surprise__flowers" id="surpriseFlowers"></div><figure class="surprise__center"><img src="data:image/webp;base64,UklGRuQLAABXRUJQVlA4WAoAAAAIAAAAxAAA5QAAVlA4IAYLAADQNwCdASrFAOYAPtFiqVCoJSQipLJK0QAaCWlu3WBfyMqFZ7equJ/6f/1ztJ/zPhf4nPY8om4z+Yfar9L/d/QbvZ4AXr3/T7yKAL6yd9N84epn1y/5nuAd9l4SVAX+df3P9c/ZF0XfV3o/kfAe3uqVtnyg/WAnl06boAsrnx0mLK8wnh234F9PeY+5rfiCuiMPRgQ+lG3THHm1Q1drqDqX/s4Husx8SBvQtPoerbn5jolzvGpZ69dixiAeYBBUdve6kdSpZ1GZ3I443DjixaYsIbPTpu0C6puz+yAmLe/CenTdlYVvm/7e/j+F7AHl3LRnWyQtZUIE0NbZCmFJAVz9/RAp1VVGVE6dEVTTdoFe618JOdpt5zbt2Zqh/4SziEzB1fZb7fOw/KndXmDmyJ6URpsZ80hoPp7eiv8u/rTOcz9yRRI+jtpLABEBosTIqm54Hy4w+JUgN+7GO1naG6oOF0AB5kIG0QTYIRLrJ4iDxOksTgN///zfmKSW5YFf1Tc7uW7duzr7jx8U/4P3DETBos9MMb5EdxI3CqtnPx2phDfrTvmGLqb1MEnP6Z5znt5su2IJaoDZAOYoisgxU+IcDTRFRSEUAAD+9qV8L+RhG5N54MFEI4C8qe3V73g+vqTu4hIqSrkmI31DoPD9MqxmqxlsGaVhjFD6mUXYmCFzQcygcs9kaN3VUOPvVUAZWF9xLaQ4u98wNu5GkPKwRs0T3oH4UaRBi/PJa+/xumUha1bVAZnIyIp1CK8fvUImJn1Nh8PRC7grtBinxMNzPFdkBxpbGP1TbS1VP7VjaLB/YXX5mHNO38OogGJdQ/vAsQmvRl42Q6ldEO+EUHtaKP7VteZfKH4/mTHcQPl/eIWy13DqgzJ1RDVL9f0s3x/X1x0p4q1csaVOTCcg03yKv3p7AjN2GWEO+rWUMh8UmBrvdZnu6bldAsurJOgM1q5fAHngSyy/f+2FKV9bYYuY2K8XTS14ulPomqxxg08tSxB+RkDb1IqmLZLRS1JDUyC0WL8jwnkvTzXoppVM+2SDFSfsteOWenjeH5ySvSwCAaqJ7G75DE7JXlbu+RIlS7t6E+9EbDIUAj8yarhUGlMa/0Cvu6hbVipAq81Suhx6W31v/TapxjuBnXo9tSbx9zIZoYisbJGuV5D0pSTazqeW4puDxtb29JefAJRpdxKmezyHCbef2dEVE1iMk0yVS6A+SqKWylQuUi07k0pQw4S6NBhiITGV/6b5b8ypzSlJSwyjAr88GpMluWV+t54jf/zCmfCND2ksOXbs1CW8m7nPdvyOu4luX9SwaGEb/N1T0pnivs804LPWaiXvrVFCcbbw/ucwZsay+jhic2CAuh6LeDGnY6DsBtln8/5t/Oo/EUjCkaImcnJGLkn9yKOuvR7s+Zl0I4h0v37GLQsKFKPrfJett2QKfUg/BO3j8q/f3e6Brlcoo0PyOR15gO5DNusK5u/byIchZIVPY0mX6q72qK8deKFZo94w+Dd2HzXq73equ29uyuI8nN32cA64jI5trfSZIMastKgkuLeRFuPD6QvZAAY8nqk81a92SxaC1U2SSx3vG3ShhGivJcQ9VQXAkwrrp1t0zOADAi3JD6OAnZvoUoXCflPPTRKKFvIIldwbiG4PpTY8UHY1NRGMlBTMHAAHZ4OkqSyIw7qP9H04pNYxJ5wKWyqvWu+o9ZnM2/cBCAWVQpp+Us281XojmbGbMEhGJaSbvMqr3EMr5YyxY3ja4zXUIKiIi/FSE19XIerficGrumOy4+J3pK9y1dxQj4k5BzJrTFTDepZwC9fp9TLTsYqDSyMHgUOUtz2Bfo7cTTOOEH5iwCQdYeh/QH2tZY+XOU5bYFtYc60gBOYYDXryYVPlhNVsZSl4UwiTkKPzeK2moQ8OOt38jI4sqlqETQPTFgXpgXdjBuz9/Uv849KKYk3w8U6GoG6QWxA0LEH+N3Zpr33lViiXcI5HQ5ibchMDuOhXPurJ7kx6n6rEzz31VzYQHsV070VPCfychEC6vAUbswPuCtMr+uR1kJUybWuVb07JWpNcoeOMfLPskEnproBNvkYRxxgOuLEkaHnpJlHeW0BAC4M1QUwTjpLN6Nbg98PrVAgPh5og5m8hYHuAnIQlLxlv+jhRWKbIo76eyNNtGt/Slwi0AoMLHIp1MUYvNLEpn7RXUU+OwIyv6+SIvSgdF/fF2zTuIPdzFAwAJuF4ZtNb2v4kt8aZYxRqipaa8AIWy/iBV1VUL5WHGK9gL4SorLwzXPw+nyl+OQXLYNklnaLEUZHJiFvigCQ4+T76PpaCriferjSxov1RR9rncibwD+/TH4qiZwkxpDyY/qAeVF7/arxZHabYDNgZzWIEIKIPYqJlS9KckrmFKp00MCMnGWsaJkzWWAB/9e5luxGHtZ5nOqf9WIInJX65qKi4uFZWK5mIT+oQMGy0KGDg7U0CbmSuiebEMpFihTe8LaqnpPdnLHsBhW/GstIV0tD45tcGIIpM5Jww9E5y/WXuRhU18v8r1wgrrEF+cSW7lbAQ+hDc5Le/VYpGArrlgPFYrWb753YGj2bN+Hw2ZTB9MLbW9Nx5VbZ54uApxUB9UX/vhp0u6GPbsHnpRFtQpTkcn222qZBC2TZxqRGysL+UFKp5lp6PDaq8TjIizg70gLpYGxE2wgJ84X8EC3Tenqkms2q2Qp4879nHsLa7nVno1g1bMfEK4BYmHxbnN5bE6wfskVHj2CKH4fgegwHz+0aIzD0gUs85JDNlqI9WdBON4PfDVWKoNnnikgEBNs2/wUqA/3uotECuEvRSI5q29UlrgUC0/tLY/EyyhI71kiig0wBfPqV81SIJzVGkCSM6Ah1+MLuf7KtLpVPUqCFsmzwipCF17RxtLJq8dxcwElCqIE3U8PnWhomGa1vQZ8mYJDNjoqfOZeYmNFi0K64Phtz6VKsBvTDWtNXx2PlPfOrDjTFNPWJiLkgDQHsRTbrGop6Y7l8fYIq4O6+3ozNgfz4yXmx6VBvURNnCtOIiy/7SdGc/MSPQZTq5ltaX6kCbK/O0KmmQZKv5Sqwbjj8J8TUFfh5ew6IFjhmrHB5K0j2+gqedLfUHe2gwL/e7D8tMBlw7e0SH9/l8d+vVHycLLftwQ6Q/AnVMz/JV/G2Mu+BxX8QLR3AAw2wZxsb9EkdLGyM+MHRa4Wss67smondzghZ+CDOi6gcRSneM5y445qWXlEIigoT/QR3c6TW4NR2BBFeC5L8Hp9nqBdUTDxHX/ZDEKG7hHOf3b9P0Jj8I0vf1o5rMgEyiZmJYtbfVnn/UiUS9pKefkSS6PX87zUK8v3s/FoNbcP3GkdGAQwm77xR2sj7QmZ6va2Qv2TJ9pdlVRBmjf/Dth5UfQHOSiugOzKEGFT4pRsDB3fsr7sGWzfdlpSvqjzaKfACsQv/NXNUtvJaR4ysLD9RiDnyw9+05CbUhLjfloFbw3cGsocuhfIdB+KH5kFhF9na3X2jdlESccd/YDPviW18w0uKbwfy/QWmZbUIMLfqBgNVLMHX5adMaQChePeqGp8xVlEpB5yu11bQ65DkdPXkDMbuOyb1HKX7C3W7Q6MHoJI357SfCw4VJc5ovTLthQ7fVu3Ovueq+HITEpSrGKO/GHyjEtAj8JrnQUeu8uVmGgwD3xz8jIzdbbubtmKunn4uVOoGexe+b4dOqOaKQay00qpwld3/SGuXe4Do1cgvkHBmsho3XrjK0A6XNRZGfg4ZozOW8cILv0akFoAAAAEVYSUa3AAAASUkqAAgAAAABAEFXBwChAAAAFgAAAHsic3RpY2tlci1wYWNrLWlkIjoiY29tLmFuaW1lc2VucGFpY29sbGVjdGlvbi53YS5zdGlja2VyYXBwIHh4eHh4eHh4LXh4eHgtc2hlbC1sdGVhLXJ4eHh4eHh4eHh4eCIsInN0aWNrZXItcGFjay1uYW1lIjoiQVNDIiwic3RpY2tlci1wYWNrLXB1Ymxpc2hlciI6IlNoZWxsVGVhciJ9AA==" alt="A sweet sticker holding a rose"><figcaption>THIS IS FOR YOU PRINCESS</figcaption></figure><button class="surprise__replay" id="surpriseReplay" type="button">Replay 🌸</button></div>
   <script type="module">
 const CONFIG = {
   site: {
@@ -338,7 +363,7 @@ function renderTimeline() {
 
 function memoryMarkup(memory) {
   const image = memory.image ? `<img src="${escapeHTML(memory.image)}" alt="${escapeHTML(memory.title)}" loading="lazy" decoding="async">` : '';
-  return `<div class="memory-art ${memory.image ? 'has-image' : ''}" style="--art:${artMap[memory.art] || artMap.rose}">${image}<div class="memory-card__meta"><span>${escapeHTML(memory.date)}</span><strong>${escapeHTML(memory.title)}</strong></div><button class="memory-slot-action" data-photo-slot="memory:${memory.id}" aria-label="Manage photo for ${escapeHTML(memory.title)}">${memory.image ? 'Edit photo' : 'Add photo'}</button></div>`;
+  return `<div class="memory-art ${memory.image ? 'has-image' : ''}" style="--art:${artMap[memory.art] || artMap.rose}">${image}<div class="memory-card__meta"><span>${escapeHTML(memory.date)}</span><strong>${escapeHTML(memory.title)}</strong></div>${memory.auto ? '' : `<button class="memory-slot-action" data-photo-slot="memory:${memory.id}" aria-label="Manage photo for ${escapeHTML(memory.title)}">${memory.image ? 'Edit photo' : 'Add photo'}</button>`}</div>`;
 }
 
 function renderGallery() {
@@ -661,6 +686,7 @@ function openFinalLetter() {
 const PH = { maxBytes: 15 * 1024 * 1024, maxEdge: 2800, types: ['image/jpeg', 'image/png', 'image/webp'] };
 const KEYS = ['hero-main', ...Array.from({ length: 12 }, (_, i) => `memory-vault-${String(i + 1).padStart(2, '0')}`)];
 const baseMem = CONFIG.memories.map((m) => ({ caption: m.caption, featured: m.featured }));
+const SLOT_MEM = CONFIG.memories.slice();
 const heroCap0 = $('.portrait-caption')?.innerHTML ?? null;
 let sb = null;
 const db = { photos: [], cats: [], places: {}, people: {}, user: null, admin: false, live: false, channel: null, error: '', recovery: false, me: '' };
@@ -668,7 +694,7 @@ const pk = { key: null, tab: 'existing', q: '', cat: 'all', queue: [], busy: fal
 const ad = { tab: 'overview', q: '', cat: 'all', feat: false, edit: null };
 
 const slotKey = (slot) => (slot === 'hero' ? 'hero-main' : `memory-vault-${String(slot.split(':')[1]).padStart(2, '0')}`);
-const keyLabel = (k) => (k === 'hero-main' ? 'Hero portrait' : `Memory ${k.slice(-2)} · ${CONFIG.memories[Number(k.slice(-2)) - 1]?.title || ''}`);
+const keyLabel = (k) => (k === 'hero-main' ? 'Hero portrait' : `Memory ${k.slice(-2)} · ${SLOT_MEM[Number(k.slice(-2)) - 1]?.title || ''}`);
 const photoUrl = (path) => sb.storage.from(CONFIG.media.bucket).getPublicUrl(path).data.publicUrl;
 const fmtDate = (d) => new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 const catName = (id) => db.cats.find((c) => c.id === id)?.name || 'Uncategorised';
@@ -677,7 +703,7 @@ const errText = (e) => (e && (e.message || e.error_description)) || 'Something w
 const catOptions = (sel, all) => (all ? '<option value="all">All categories</option>' : '<option value="">Uncategorised</option>') + db.cats.map((c) => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('');
 const open = (id) => $('#' + id)?.classList.contains('open');
 
-function applyPlacements(list) {
+function applyPlacements(list, autoRows = []) {
   const by = Object.fromEntries(list.map((x) => [x.placement_key, x]));
   const hero = by['hero-main'];
   const art = $('.portrait-art');
@@ -688,19 +714,23 @@ function applyPlacements(list) {
   }
   const cap = $('.portrait-caption');
   if (cap && heroCap0 !== null) { if (hero) cap.textContent = hero.caption || hero.file_name; else cap.innerHTML = heroCap0; }
-  CONFIG.memories.forEach((m, i) => {
+  SLOT_MEM.forEach((m, i) => {
     const x = by[KEYS[i + 1]];
     m.image = x ? photoUrl(x.storage_path) : '';
-    m.caption = x?.caption || baseMem[i].caption;
+    m.caption = x ? (x.caption || '') : baseMem[i].caption;
     m.featured = x ? x.is_featured : baseMem[i].featured;
   });
+  const placed = new Set(list.filter((x) => x.placement_key.startsWith('memory-vault-')).map((x) => x.photo_id));
+  const autos = autoRows.filter((p) => !placed.has(p.id)).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).map((p) => ({ id: `a-${p.id}`, auto: true, art: 'rose', date: fmtDate(p.created_at), title: '', caption: p.caption || '', featured: p.is_featured, image: photoUrl(p.storage_path) }));
+  CONFIG.memories = [...SLOT_MEM.filter((m) => m.image), ...autos, ...SLOT_MEM.filter((m) => !m.image)];
   renderGallery();
 }
 
 async function loadPublic() {
   if (!sb || db.admin) return;
-  const { data, error } = await sb.from('public_placements').select('*');
-  if (!error && data) applyPlacements(data);
+  loadMusic();
+  const [pl, mem] = await Promise.all([sb.from('public_placements').select('*'), sb.from('public_memories').select('*')]);
+  if (!pl.error && pl.data) applyPlacements(pl.data, mem.data || []);
 }
 
 async function loadAdmin() {
@@ -717,9 +747,10 @@ async function loadAdmin() {
   db.photos = p.data; db.cats = c.data;
   db.places = Object.fromEntries(pl.data.map((x) => [x.placement_key, x]));
   db.people = Object.fromEntries(pr.data.map((x) => [x.id, x.display_name]));
-  applyPlacements(Object.values(db.places).map((pl2) => { const ph = db.photos.find((x) => x.id === pl2.photo_id); return ph && { placement_key: pl2.placement_key, storage_path: ph.storage_path, caption: ph.caption, file_name: ph.file_name, is_featured: ph.is_featured }; }).filter(Boolean));
+  applyPlacements(Object.values(db.places).map((pl2) => { const ph = db.photos.find((x) => x.id === pl2.photo_id); return ph && { photo_id: ph.id, placement_key: pl2.placement_key, storage_path: ph.storage_path, caption: ph.caption, file_name: ph.file_name, is_featured: ph.is_featured }; }).filter(Boolean), db.photos.filter((p) => p.in_memories));
   if (open('mediaModal')) { if (pk.tab === 'existing' && $('#pickGrid')) renderPickGrid(); else if (!$('#pkFiles')) renderPicker(); }
   if (open('adminModal') && !ad.edit) renderAdmin();
+  await loadMusic();
   return true;
 }
 
@@ -729,7 +760,7 @@ const queueReload = () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(
 function subscribe() {
   if (db.channel) return;
   db.channel = sb.channel('shared-library');
-  ['photos', 'photo_categories', 'photo_placements'].forEach((table) => db.channel.on('postgres_changes', { event: '*', schema: 'public', table }, queueReload));
+  ['photos', 'photo_categories', 'photo_placements', 'site_settings'].forEach((table) => db.channel.on('postgres_changes', { event: '*', schema: 'public', table }, queueReload));
   db.channel.subscribe((status) => { db.live = status === 'SUBSCRIBED'; if (open('mediaModal') && !$('#pkFiles')) renderPicker(); if (open('adminModal') && !ad.edit) renderAdmin(); });
 }
 
@@ -802,13 +833,13 @@ async function sha256(blob) {
   const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
   return [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
-async function xhrUpload(path, blob, type, onProgress) {
+async function xhrUpload(path, blob, type, onProgress, bucket = CONFIG.media.bucket) {
   const { data } = await sb.auth.getSession();
   const token = data.session?.access_token || '';
   if (!token && !CONFIG.media.openMode) throw new Error('Your session expired. Please sign in again.');
   await new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
-    x.open('POST', `${CONFIG.media.supabaseUrl.replace(/\/$/, '')}/storage/v1/object/${CONFIG.media.bucket}/${path}`);
+    x.open('POST', `${CONFIG.media.supabaseUrl.replace(/\/$/, '')}/storage/v1/object/${bucket}/${path}`);
     x.setRequestHeader('apikey', CONFIG.media.supabaseAnonKey);
     if (token) x.setRequestHeader('Authorization', `Bearer ${token}`);
     x.setRequestHeader('Content-Type', type);
@@ -832,7 +863,7 @@ async function uploadItem(it) {
     if (dup) { it.photo = dup; it.status = 'done'; it.note = 'Already in the library, reused.'; return; }
     path = `${db.user.id || 'open'}/${crypto.randomUUID()}.${type === 'image/jpeg' ? 'jpg' : type.split('/')[1]}`;
     await xhrUpload(path, blob, type, (n) => { it.progress = n; renderQueue(); });
-    const { data, error } = await sb.from('photos').insert({ storage_path: path, file_name: it.file.name.replace(/\.[^.]+$/, '').slice(0, 160) || 'Untitled', caption: it.caption.slice(0, 300), category_id: it.cat || null, uploaded_by: db.user.id ?? null, content_hash: hash, mime_type: type, size_bytes: blob.size }).select().single();
+    const { data, error } = await sb.from('photos').insert({ storage_path: path, file_name: it.file.name.replace(/\.[^.]+$/, '').slice(0, 160) || 'Untitled', caption: it.caption.slice(0, 300), category_id: it.cat || null, in_memories: it.mem !== false, uploaded_by: db.user.id ?? null, content_hash: hash, mime_type: type, size_bytes: blob.size }).select().single();
     if (error) { await sb.storage.from(CONFIG.media.bucket).remove([path]); throw error; }
     it.photo = data; it.status = 'done'; it.note = '';
   } catch (e) { it.status = 'error'; it.error = errText(e); }
@@ -841,7 +872,7 @@ function addFiles(files) {
   for (const file of files) {
     if (pk.queue.some((q) => q.file.name === file.name && q.file.size === file.size && q.file.lastModified === file.lastModified)) continue;
     const bad = !typeOf(file) ? 'Only JPG, PNG or WebP photos are allowed.' : file.size > PH.maxBytes ? 'This photo is larger than 15 MB.' : '';
-    pk.queue.push({ file, caption: '', cat: '', place: pk.key && !pk.queue.some((q) => q.place === pk.key) ? pk.key : '', status: bad ? 'rejected' : 'ready', progress: 0, error: bad, preview: bad ? '' : URL.createObjectURL(file) });
+    pk.queue.push({ file, caption: '', cat: '', mem: true, place: pk.key && !pk.queue.some((q) => q.place === pk.key) ? pk.key : '', status: bad ? 'rejected' : 'ready', progress: 0, error: bad, preview: bad ? '' : URL.createObjectURL(file) });
   }
   renderQueue();
 }
@@ -892,6 +923,52 @@ async function deletePhoto(p) {
   renderAdmin();
 }
 
+/* ---------- site music ---------- */
+const MUSIC_BUCKET = 'rasmalai-music';
+const baseAudio = CONFIG.site.audio || '';
+async function loadMusic() {
+  if (!sb) return;
+  const { data, error } = await sb.from('site_settings').select('key,value').in('key', ['music_url', 'music_title', 'music_path']);
+  if (error || !data) return;
+  const m = Object.fromEntries(data.map((x) => [x.key, x.value]));
+  db.music = { url: m.music_url || '', title: m.music_title || '', path: m.music_path || '' };
+  const next = db.music.url || baseAudio;
+  if ((CONFIG.site.audio || '') !== next) { CONFIG.site.audio = next; if (state.audio) { state.audio.pause(); state.audio = null; } }
+  if (open('adminModal') && ad.tab === 'music' && !ad.busy) renderAdmin();
+}
+async function uploadMusic(file, title) {
+  const ext = extOf(file);
+  const say = (t) => { const e = $('#musicStatus'); if (e) e.textContent = t; };
+  const type = file.type && file.type.startsWith('audio/') ? file.type : ({ mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', aac: 'audio/aac' }[ext] || '');
+  if (!type) { toast('Please choose an audio file (MP3, M4A, WAV or OGG).'); return; }
+  if (file.size > 30 * 1024 * 1024) { toast('That song is larger than 30 MB.'); return; }
+  ad.busy = true;
+  try {
+    const path = `music/${crypto.randomUUID()}.${ext || 'mp3'}`;
+    say('Uploading 0%…');
+    await xhrUpload(path, file, type, (n) => { const b = $('#musicBar'); if (b) b.style.width = `${n}%`; say(`Uploading ${n}%…`); }, MUSIC_BUCKET);
+    const url = sb.storage.from(MUSIC_BUCKET).getPublicUrl(path).data.publicUrl;
+    const old = db.music?.path;
+    const name = (title || '').trim().slice(0, 80) || file.name.replace(/\.[^.]+$/, '').slice(0, 80);
+    const { error } = await sb.from('site_settings').upsert([{ key: 'music_url', value: url }, { key: 'music_title', value: name }, { key: 'music_path', value: path }].map((r) => ({ ...r, updated_at: new Date().toISOString() })), { onConflict: 'key' });
+    if (error) { await sb.storage.from(MUSIC_BUCKET).remove([path]); throw error; }
+    if (old) sb.storage.from(MUSIC_BUCKET).remove([old]);
+    toast('Music changed. ♫');
+  } catch (e) { toast(`Music upload failed: ${errText(e)}`); }
+  ad.busy = false;
+  await loadMusic();
+  renderAdmin();
+}
+async function removeMusic() {
+  if (!window.confirm('Remove the music from the website?')) return;
+  const { error } = await sb.from('site_settings').delete().in('key', ['music_url', 'music_title', 'music_path']);
+  if (error) { toast(`Could not remove it: ${errText(error)}`); return; }
+  if (db.music?.path) sb.storage.from(MUSIC_BUCKET).remove([db.music.path]);
+  await loadMusic();
+  renderAdmin();
+  toast('Music removed.');
+}
+
 /* ---------- picker UI ---------- */
 function loginMarkup() {
   if (db.recovery) return '<form class="media-auth-fields" data-form="newpw"><input name="password" type="password" minlength="10" autocomplete="new-password" placeholder="New password (10+ characters)" aria-label="New password" required><button class="button button--gold" type="submit">Save password</button></form>';
@@ -926,7 +1003,7 @@ function renderQueue() {
   const el = $('#queue');
   if (!el) return;
   const ready = pk.queue.filter((q) => q.status === 'ready' || q.status === 'error').length;
-  el.innerHTML = pk.queue.map((q, i) => `<div class="q-row ${q.status}"><img src="${escapeHTML(q.preview)}" alt=""><div class="q-main"><strong>${escapeHTML(q.file.name)}</strong>${q.status === 'ready' || q.status === 'error' ? `<input data-q="caption" data-i="${i}" maxlength="300" placeholder="Caption (optional)" value="${escapeHTML(q.caption)}"><select data-q="cat" data-i="${i}" aria-label="Category">${catOptions(q.cat, false)}</select><select data-q="place" data-i="${i}" aria-label="Show in section"><option value="">Library only (no section)</option>${KEYS.map((k) => `<option value="${k}" ${q.place === k ? 'selected' : ''}>Show in: ${escapeHTML(keyLabel(k))}${db.places[k] ? ' (replaces current)' : ''}</option>`).join('')}</select>` : ''}<div class="bar"><i style="width:${q.status === 'done' ? 100 : q.progress}%"></i></div><small>${q.status === 'uploading' ? `Uploading ${q.progress}%` : q.status === 'done' ? (q.note || 'Uploaded ✓') : q.status === 'ready' ? 'Ready to upload' : escapeHTML(q.error)}</small></div><div class="q-actions">${q.status === 'error' ? `<button class="button button--small" data-act="qretry" data-i="${i}">Retry</button>` : ''}${q.status !== 'uploading' ? `<button class="text-button" data-act="qrm" data-i="${i}">Remove</button>` : ''}</div></div>`).join('') + (ready ? `<div class="media-item__actions"><button class="button button--gold" data-act="qgo" ${pk.busy ? 'disabled' : ''}>Add ${ready} photo${ready === 1 ? '' : 's'}</button></div>` : '');
+  el.innerHTML = pk.queue.map((q, i) => `<div class="q-row ${q.status}"><img src="${escapeHTML(q.preview)}" alt=""><div class="q-main"><strong>${escapeHTML(q.file.name)}</strong>${q.status === 'ready' || q.status === 'error' ? `<input data-q="caption" data-i="${i}" maxlength="300" placeholder="Caption (optional)" value="${escapeHTML(q.caption)}"><select data-q="cat" data-i="${i}" aria-label="Category">${catOptions(q.cat, false)}</select><select data-q="place" data-i="${i}" aria-label="Show in section"><option value="">Library only (no section)</option>${KEYS.map((k) => `<option value="${k}" ${q.place === k ? 'selected' : ''}>Show in: ${escapeHTML(keyLabel(k))}${db.places[k] ? ' (replaces current)' : ''}</option>`).join('')}</select><label class="media-check"><input type="checkbox" data-q="mem" data-i="${i}" ${q.mem ? 'checked' : ''}> Show in Memories</label>` : ''}<div class="bar"><i style="width:${q.status === 'done' ? 100 : q.progress}%"></i></div><small>${q.status === 'uploading' ? `Uploading ${q.progress}%` : q.status === 'done' ? (q.note || 'Uploaded ✓') : q.status === 'ready' ? 'Ready to upload' : escapeHTML(q.error)}</small></div><div class="q-actions">${q.status === 'error' ? `<button class="button button--small" data-act="qretry" data-i="${i}">Retry</button>` : ''}${q.status !== 'uploading' ? `<button class="text-button" data-act="qrm" data-i="${i}">Remove</button>` : ''}</div></div>`).join('') + (ready ? `<div class="media-item__actions"><button class="button button--gold" data-act="qgo" ${pk.busy ? 'disabled' : ''}>Add ${ready} photo${ready === 1 ? '' : 's'}</button></div>` : '');
 }
 function openMediaPicker(slot = null, tab = 'existing') {
   pk.key = slot ? slotKey(slot) : null; pk.tab = tab; pk.q = ''; pk.cat = 'all';
@@ -942,7 +1019,7 @@ function renderAdmin() {
   const used = new Set(Object.values(db.places).map((p) => p.photo_id));
   const feat = db.photos.filter((p) => p.is_featured);
   const thumb = (p) => `<img src="${escapeHTML(photoUrl(p.storage_path))}" alt="" loading="lazy">`;
-  const tabs = ['overview', 'library', 'categories'].map((t) => `<button class="filter-button ${ad.tab === t ? 'active' : ''}" data-act="atab" data-tab="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('');
+  const tabs = ['overview', 'library', 'categories', 'music'].map((t) => `<button class="filter-button ${ad.tab === t ? 'active' : ''}" data-act="atab" data-tab="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('');
   let main = '';
   if (ad.tab === 'overview') {
     main = `<div class="stat-grid"><div><b>${db.photos.length}</b><span>Photos</span></div><div><b>${db.cats.length}</b><span>Categories</span></div><div><b>${feat.length}</b><span>Featured</span></div><div><b>${used.size}</b><span>Used on site</span></div></div>
@@ -954,13 +1031,16 @@ function renderAdmin() {
     const p = db.photos.find((x) => x.id === ad.edit);
     if (!p) { ad.edit = null; return renderAdmin(); }
     const u = usage(p.id);
-    main = `<button class="text-button" data-act="back">← Back to library</button><div class="ed"><img src="${escapeHTML(photoUrl(p.storage_path))}" alt="${escapeHTML(p.file_name)}"><form class="media-item__form" data-form="photo" data-id="${p.id}"><label>Name<input name="file_name" maxlength="160" required value="${escapeHTML(p.file_name)}"></label><label>Caption<input name="caption" maxlength="300" value="${escapeHTML(p.caption)}"></label><label>Description<textarea name="description" rows="3" maxlength="1000">${escapeHTML(p.description)}</textarea></label><label>Category<select name="category_id">${catOptions(p.category_id, false)}</select></label><label class="media-check"><input name="is_featured" type="checkbox" ${p.is_featured ? 'checked' : ''}> Featured</label><small class="media-footnote">Uploaded ${fmtDate(p.created_at)} by ${escapeHTML(db.people[p.uploaded_by] || 'Unknown')}</small><div class="media-item__actions"><button class="button button--small" type="submit">Save details</button><button class="text-button" type="button" data-act="del" data-id="${p.id}">Delete photo</button></div></form></div>
+    main = `<button class="text-button" data-act="back">← Back to library</button><div class="ed"><img src="${escapeHTML(photoUrl(p.storage_path))}" alt="${escapeHTML(p.file_name)}"><form class="media-item__form" data-form="photo" data-id="${p.id}"><label>Name<input name="file_name" maxlength="160" required value="${escapeHTML(p.file_name)}"></label><label>Caption (optional, leave blank for none)<input name="caption" maxlength="300" value="${escapeHTML(p.caption)}"></label><label>Description<textarea name="description" rows="3" maxlength="1000">${escapeHTML(p.description)}</textarea></label><label>Category<select name="category_id">${catOptions(p.category_id, false)}</select></label><label class="media-check"><input name="is_featured" type="checkbox" ${p.is_featured ? 'checked' : ''}> Featured</label><label class="media-check"><input name="in_memories" type="checkbox" ${p.in_memories ? 'checked' : ''}> Show in Memories</label><small class="media-footnote">Uploaded ${fmtDate(p.created_at)} by ${escapeHTML(db.people[p.uploaded_by] || 'Unknown')}</small><div class="media-item__actions"><button class="button button--small" type="submit">Save details</button><button class="text-button" type="button" data-act="del" data-id="${p.id}">Delete photo</button></div></form></div>
     <h3>Used on the website</h3><div class="rows">${u.map((x) => `<div class="row"><span><strong>${escapeHTML(keyLabel(x.placement_key))}</strong></span><button class="text-button" data-act="unplace" data-key="${x.placement_key}">Remove here</button></div>`).join('') || '<p class="media-footnote">Not used anywhere yet.</p>'}</div>
     <form class="media-auth-fields" data-form="place" data-id="${p.id}"><select name="key" aria-label="Section">${KEYS.map((k) => `<option value="${k}">${escapeHTML(keyLabel(k))}${db.places[k] ? ' (in use)' : ''}</option>`).join('')}</select><button class="button button--outline" type="submit">Use in this section</button></form>`;
   } else if (ad.tab === 'library') {
     const q = normalize(ad.q);
     const list = db.photos.filter((p) => (!q || normalize(`${p.file_name} ${p.caption} ${p.description}`).includes(q)) && (ad.cat === 'all' || p.category_id === ad.cat) && (!ad.feat || p.is_featured));
     main = `<div class="media-controls"><input id="adSearch" type="search" placeholder="Search photos…" value="${escapeHTML(ad.q)}" aria-label="Search"><select id="adCat" aria-label="Category">${catOptions(ad.cat, true).replace(`value="${ad.cat}"`, `value="${ad.cat}" selected`)}</select><label class="media-check"><input id="adFeat" type="checkbox" ${ad.feat ? 'checked' : ''}> Featured</label><button class="button button--outline media-upload-label" data-act="quickUpload">＋ Add photos</button></div><div class="media-grid">${list.map((p) => `<button class="media-item" data-act="edit" data-id="${p.id}">${thumb(p)}<strong>${escapeHTML(p.file_name)}</strong><span>${escapeHTML(catName(p.category_id))}${p.is_featured ? ' · ★' : ''} · ${fmtDate(p.created_at)}</span></button>`).join('') || '<p class="media-empty">No photos match.</p>'}</div>`;
+  } else if (ad.tab === 'music') {
+    const m = db.music || {};
+    main = `<p class="media-footnote">The ♫ button on the website plays this song.</p>${m.url ? `<div class="row"><span><strong>${escapeHTML(m.title || 'Current song')}</strong><small>Playing on the website now</small></span></div><audio controls preload="none" src="${escapeHTML(m.url)}" style="width:100%;margin:10px 0"></audio>` : '<p class="media-footnote">No song has been added yet.</p>'}<div class="media-item__form"><label>Song name (optional)<input id="musicTitle" maxlength="80" placeholder="Our song"></label></div><label class="button button--outline media-upload-label pick-big">♫ Choose a song from your phone<input id="musicFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden></label><small id="musicStatus" class="media-footnote">MP3, M4A, WAV or OGG, up to 30 MB. Choosing a song replaces the current one.</small><div class="bar"><i id="musicBar" style="width:0%"></i></div>${m.url ? '<div class="media-item__actions"><button class="text-button" data-act="musicDel">Remove music</button></div>' : ''}`;
   } else {
     main = `<div class="rows">${db.cats.map((c) => `<form class="media-auth-fields" data-form="cat" data-id="${c.id}"><input name="name" maxlength="60" required value="${escapeHTML(c.name)}" aria-label="Category name"><button class="button button--small" type="submit">Save</button><button class="text-button" type="button" data-act="catdel" data-id="${c.id}">Delete</button></form>`).join('')}</div><form class="media-auth-fields" data-form="catnew"><input name="name" maxlength="60" required placeholder="New category" aria-label="New category"><button class="button button--gold" type="submit">Add category</button></form>`;
   }
@@ -989,6 +1069,7 @@ const ACT = {
     const { error } = await sb.from('photo_categories').delete().eq('id', a.dataset.id);
     if (error) toast(errText(error)); else await loadAdmin();
   },
+  musicDel: () => removeMusic(),
   quickUpload: () => { closeModal('adminModal'); openMediaPicker(null, 'upload'); },
   openAdmin: () => { closeModal('mediaModal'); openAdmin(); },
   refresh: () => loadAdmin().then((ok) => ok && toast('Library refreshed.')),
@@ -1018,7 +1099,7 @@ const FORM = {
     const v = new FormData(f);
     const name = String(v.get('file_name')).trim();
     if (!name) { toast('A photo needs a name.'); return; }
-    const { error } = await sb.from('photos').update({ file_name: name.slice(0, 160), caption: String(v.get('caption')).trim().slice(0, 300), description: String(v.get('description')).trim().slice(0, 1000), category_id: v.get('category_id') || null, is_featured: v.get('is_featured') === 'on' }).eq('id', f.dataset.id);
+    const { error } = await sb.from('photos').update({ file_name: name.slice(0, 160), caption: String(v.get('caption')).trim().slice(0, 300), description: String(v.get('description')).trim().slice(0, 1000), category_id: v.get('category_id') || null, is_featured: v.get('is_featured') === 'on', in_memories: v.get('in_memories') === 'on' }).eq('id', f.dataset.id);
     if (error) { toast(`Could not save: ${errText(error)}`); return; }
     await loadAdmin(); toast('Photo details saved.'); renderAdmin();
   },
@@ -1039,13 +1120,14 @@ function initMedia() {
     const t = e.target;
     if (t.id === 'pkSearch') { pk.q = t.value; renderPickGrid(); }
     if (t.id === 'adSearch') { ad.q = t.value; const pos = t.selectionStart; renderAdmin(); const n = $('#adSearch'); n?.focus(); n?.setSelectionRange(pos, pos); }
-    if (t.dataset?.q && pk.queue[Number(t.dataset.i)]) pk.queue[Number(t.dataset.i)][t.dataset.q] = t.value;
+    if (t.dataset?.q && pk.queue[Number(t.dataset.i)]) pk.queue[Number(t.dataset.i)][t.dataset.q] = t.type === 'checkbox' ? t.checked : t.value;
   });
   document.addEventListener('change', (e) => {
     const t = e.target;
     if (t.id === 'pkCat') { pk.cat = t.value; renderPickGrid(); }
     if (t.id === 'adCat') { ad.cat = t.value; renderAdmin(); }
     if (t.id === 'adFeat') { ad.feat = t.checked; renderAdmin(); }
+    if (t.id === 'musicFile') { const f = t.files[0]; const title = $('#musicTitle')?.value || ''; t.value = ''; if (f) uploadMusic(f, title); }
     if (t.id === 'pkFiles') { addFiles([...t.files]); t.value = ''; }
   });
   $('#managePhotosButton')?.addEventListener('click', openAdmin);
@@ -1102,7 +1184,7 @@ function initEvents() {
   window.addEventListener('scroll', () => $('.site-header').classList.toggle('scrolled', scrollY > 50), { passive: true });
   window.addEventListener('mousemove', (event) => { const glow = $('#cursorGlow'); if (glow) { glow.style.left = `${event.clientX}px`; glow.style.top = `${event.clientY}px`; } }, { passive: true });
   $('#musicToggle').addEventListener('click', async () => {
-    if (!CONFIG.site.audio) { toast('Add a licensed audio file path in config.js to enable music.'); return; }
+    if (!CONFIG.site.audio) { toast('No music has been added yet. Add a song in Admin → Music.'); return; }
     if (!state.audio) { state.audio = new Audio(CONFIG.site.audio); state.audio.loop = true; state.audio.addEventListener('ended', () => { state.audioReady = false; }); }
     try { if (state.audio.paused) { await state.audio.play(); state.audioReady = true; toast('Music on. ♫'); } else { state.audio.pause(); toast('Music paused.'); } } catch { toast('The audio file could not be played.'); }
   });
@@ -1111,6 +1193,61 @@ function initEvents() {
 function initReveal() {
   const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('visible'); }), { threshold: 0.12 });
   $$('.reveal').forEach((element) => observer.observe(element));
+}
+
+/* ---------- Pages (one section per page) + surprise ---------- */
+const PAGES = ['home', 'story', 'memories', 'letters', 'games', 'universe', 'ask'];
+const PAGE_NAMES = { story: 'Our story', memories: 'Memories', letters: 'Letters', games: 'Play', universe: 'Secret world', ask: 'One more thing ♥' };
+function setPage(name) {
+  document.body.dataset.route = name;
+  $$('[data-page]').forEach((el) => el.classList.toggle('page-off', el.dataset.page !== name));
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function burstFlowers() {
+  const box = $('#surpriseFlowers');
+  if (!box) return;
+  box.innerHTML = '';
+  const set = ['🌸', '🌹', '🌷', '🌺', '🌼', '💐', '🪷', '💮'];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const add = (cls, vars, ch) => { const f = document.createElement('span'); f.className = cls; f.textContent = ch; Object.entries(vars).forEach(([k, v]) => f.style.setProperty(k, v)); box.appendChild(f); };
+  for (let i = 0; i < (reduce ? 26 : 90); i += 1) {
+    const a = Math.random() * Math.PI * 2; const d = 16 + Math.random() * 56;
+    add('flower', { '--dx': `${Math.cos(a) * d}vmax`, '--dy': `${Math.sin(a) * d}vmax`, '--r': `${Math.round(Math.random() * 720 - 360)}deg`, '--s': (0.8 + Math.random() * 1.7).toFixed(2), '--d': `${(Math.random() * 0.3).toFixed(2)}s` }, set[Math.floor(Math.random() * set.length)]);
+  }
+  for (let i = 0; i < 26; i += 1) add('petal', { '--x': `${Math.round(Math.random() * 100)}%`, '--s': (0.8 + Math.random() * 1.2).toFixed(2), '--t': `${(6 + Math.random() * 6).toFixed(1)}s`, '--d': `${(1.6 + Math.random() * 6).toFixed(1)}s`, '--r': `${Math.round(Math.random() * 540)}deg` }, ['🌸', '🌹', '💮'][i % 3]);
+  const c = $('.surprise__center');
+  if (c) { c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
+}
+function showSurprise(on) {
+  const el = $('#surprisePage');
+  if (!el) return;
+  const was = el.classList.contains('open');
+  el.classList.toggle('open', on);
+  el.setAttribute('aria-hidden', on ? 'false' : 'true');
+  if (on && !was) { document.body.style.overflow = 'hidden'; burstFlowers(); }
+  if (!on && was) { document.body.style.overflow = ''; $('#surpriseFlowers').innerHTML = ''; }
+}
+function route() {
+  const name = location.hash.slice(1);
+  if (name === 'surprise') { showSurprise(true); return; }
+  showSurprise(false);
+  if (PAGES.includes(name)) setPage(name); else if (!document.body.dataset.route) setPage('home');
+}
+function initPages() {
+  PAGES.slice(0, -1).forEach((name, i) => {
+    const els = $$(`[data-page="${name}"]`); const last = els[els.length - 1];
+    if (!last) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'page-next'; wrap.dataset.page = name;
+    wrap.innerHTML = `<a class="button button--light" href="#${PAGES[i + 1]}">Next: ${PAGE_NAMES[PAGES[i + 1]]} <span>→</span></a>`;
+    last.after(wrap);
+  });
+  $$('.proposal-response').forEach((b) => { if ((b.dataset.response || '').startsWith('Of course')) b.addEventListener('click', () => setTimeout(() => { location.hash = '#surprise'; }, 500)); });
+  $('#surpriseBack')?.addEventListener('click', () => { location.hash = '#ask'; });
+  $('#surpriseReplay')?.addEventListener('click', burstFlowers);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#surprisePage')?.classList.contains('open')) location.hash = '#ask'; });
+  window.addEventListener('hashchange', route);
+  route();
 }
 
 function init() {
@@ -1129,6 +1266,7 @@ function init() {
 
 init();
 initMedia();
+initPages();
 
   </script>
 </body>
